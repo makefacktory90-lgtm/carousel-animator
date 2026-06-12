@@ -1,0 +1,5 @@
+node_modules/
+*.mp4
+out/
+.DS_Store
+assets/face.png

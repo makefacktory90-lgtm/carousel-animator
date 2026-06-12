@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  STARTER / ENGINE for carousel-animator. Copy as index.html of a new HyperFrames project.
+  This is a SCAFFOLD, not a design template: paste a real slide into #root, set data-kind on
+  the elements you want to animate, and mix tricks from reference/effects.md.
+  Size 1080×1350 (4:5). Duration via data-duration (default 8). Loop must be seamless.
+  Rules: reference/effects.md → "SEAMLESS LOOP RULES". Determinism is required.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Fraunces:wght@400;600;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1350px; overflow:hidden; background:#0a0a0a;
+                   font-family:"Inter",sans-serif; -webkit-font-smoothing:antialiased; }
+      /* example brand tokens — opinionated, replace with your own */
+      :root{ --red:#e60023; --dark:#141414; --maroon:#3a0c12; --cream:#ece6dd; --ink:#141414; }
+      #root{ position:relative; width:1080px; height:1350px; padding:46px; }
+      /* ↓ slide CSS + the tricks you use go here (see reference/effects.md) */
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8"
+         data-width="1080" data-height="1350">
+
+      <!-- PASTE the slide HTML. Give animated elements data-kind="disco|flip|vortex|pop|glasses|..." -->
+
+    </div>
+
+    <script>
+      // ---------- ENGINE ----------
+      const DUR = 8, TWO_PI = Math.PI*2, GOLDEN = 2.399963, K = 5;
+      function pulse(t,c,w){ const x=(t-c)/(w/2); if(x<=-1||x>=1) return 0; return 0.5*(1+Math.cos(Math.PI*x)); }
+
+      // collect animated elements; surprise center spread by index
+      const nodes = Array.from(document.querySelectorAll('[data-kind]')).map((el,i)=>({
+        el, i, kind: el.dataset.kind,
+        phaseDeg: (i*137.50777)%360,
+        center: 1.1 + ((i*1.73)%(DUR-2.2)),
+      }));
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused:true });
+      // e.g. continuous spin if you have #star: tl.to("#star",{rotation:360,duration:DUR,ease:"none"},0);
+      const proxy = { t:0 };
+      tl.to(proxy, { t:DUR, duration:DUR, ease:"none", onUpdate(){
+        const t = proxy.t;
+        nodes.forEach((n)=>{
+          // wire the branches you need from reference/effects.md by n.kind:
+          if(n.kind==="disco"){
+            const lit=(Math.sin(TWO_PI*K*t/DUR + n.i*GOLDEN)+1)/2;
+            n.el.style.filter='brightness('+(1+lit*0.42)+')';
+          }
+          // else if(n.kind==="flip"){ ... }
+          // else if(n.kind==="vortex"){ const p=pulse(t,n.center,1.9); ... }
+          // else if(n.kind==="pop"){ ... }  else if(n.kind==="glasses"){ ... }
+        });
+      }}, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
